@@ -199,7 +199,7 @@ export async function depoAc(ad = 'tus-calisma') {
         const { tur } = aktif
         bitisiDenetle(tur)
         if (tur.soruIdleri[tur.siradaki] !== soruId) throw new KullaniciHatasi('Bu soru şu anda sırada değil.')
-        if (!Object.hasOwn(tur.sonuclar, soruId)) {
+        if (!Object.keys(tur.sonuclar).includes(soruId)) {
           throw new KullaniciHatasi('Önce sıradaki soruyu cevapla.')
         }
         tur.siradaki++

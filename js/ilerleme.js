@@ -62,7 +62,7 @@ export function ozet({ sorular, kartlar, cevaplar, simdi }) {
   return {
     toplamSoru: gecerliSorular.size, cozulenSoru: ilkCevaplar.size, ogrenilen,
     ilkDenemeDogru, ilkDenemeToplam: ilkCevaplar.size,
-    bugunCevap: cevapSayisi(bugun), dunCevap: cevapSayisi(son7Gun.at(-2)),
+    bugunCevap: cevapSayisi(bugun), dunCevap: cevapSayisi(son7Gun[5]),
     // Tur numarası ve tablet sayısı geriye gitmesin: paketi silinmiş soruların cevapları da sayılır.
     toplamCevap: cevaplar.length,
     turSayisi: new Set(cevaplar.map(cevap => cevap.turId)).size,

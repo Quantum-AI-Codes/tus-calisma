@@ -1,5 +1,5 @@
 // Kâğıttaki kişisel kaşe izi ve üstüne taşan imza: iki ana ekranda ve epikrizde aynıdır.
-import { imzayiHazirla, dilimCiz } from '../imza.js'
+import { imzayiHazirla, dilimCiz, sonuncu } from '../imza.js'
 import { kisiselKase } from '../kase.js'
 import { sesCal, titret } from '../ses.js'
 import { KASE_INIS, kaseIndir, nesne, sakin } from './hareket.js'
@@ -82,7 +82,7 @@ function imzaYaz(yer, imza, canli) {
   kalem.style.width = `${KALEM_BOYU}px`
   yer.append(kalem)
   const konum = (x, y) => `translate(${x + 4}px, ${y + 4 - KALEM_BOYU}px)`
-  const uclar = cizgiler.map(({ dilimler }) => ({ bas: dilimler[0], son: dilimler.at(-1) }))
+  const uclar = cizgiler.map(({ dilimler }) => ({ bas: dilimler[0], son: sonuncu(dilimler) }))
   const ilk = uclar[0].bas
   kalem.style.transform = konum(ilk.x0, ilk.y0)
   kalem.animate([{ transform: konum(ilk.x0 + 26, ilk.y0 - 34), opacity: 0 }, { transform: konum(ilk.x0, ilk.y0), opacity: 1 }],
@@ -116,7 +116,7 @@ function imzaYaz(yer, imza, canli) {
       kalem.style.transform = konum(onceki.x1 + (bas.x0 - onceki.x1) * pay + kalkis, onceki.y1 + (bas.y0 - onceki.y1) * pay - kalkis)
     }
     if (gecen < sure || sira < cizgiler.length) return requestAnimationFrame(kare)
-    const { x1, y1 } = uclar.at(-1).son
+    const { x1, y1 } = sonuncu(uclar).son
     kalem.animate([{ transform: konum(x1, y1), opacity: 1 }, { transform: konum(x1 + 12, y1 - 20), opacity: 1, offset: .4 }, { transform: konum(x1 + 70, y1 - 96), opacity: 0 }],
       { duration: 380, easing: 'ease-in', fill: 'forwards' }).onfinish = () => kalem.remove()
   })

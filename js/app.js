@@ -8,7 +8,7 @@ import { cevrimdisiBaslat } from './ekranlar/cevrimdisi.js'
 import { ilerlemeEkrani } from './ekranlar/ilerleme.js'
 import { kurulumEkrani } from './ekranlar/kurulum.js'
 import { yaprakKopar } from './ekranlar/hareket.js'
-import { ayarlariUygula, bildir, bosKalinca, dugme, el, git, hataGoster, renkleriYenile } from './ekranlar/ortak.js'
+import { ayarlariUygula, bildir, bosKalinca, dugme, el, git, hataGoster, renkleriYenile, temaUygula } from './ekranlar/ortak.js'
 import { simge } from './ekranlar/simge.js'
 import { turEkrani } from './ekranlar/tur.js'
 import { yarimTur } from './ekranlar/turBaslat.js'
@@ -85,7 +85,7 @@ window.addEventListener('hashchange', () => {
   ekraniCiz()
 })
 window.addEventListener('yenile', ekraniCiz)
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renkleriYenile)
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => temaUygula())
 
 // Kaşeler ekran genişliğine göre çizilir: telefon dönünce ya da pencere değişince yeniden bas.
 let cizilenEn = window.innerWidth
@@ -111,6 +111,7 @@ function yaziTipleriniBekle() {
 }
 
 async function basla() {
+  temaUygula('sistem') // seçilen tema depodan gelene kadar
   try {
     depo = await depoAc()
     await ayarlariUygula(depo)

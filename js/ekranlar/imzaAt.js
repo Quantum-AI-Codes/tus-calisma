@@ -1,5 +1,5 @@
 // İmza alanı: parmakla bir kez atılan imza yalnız bu telefona kaydedilir.
-import { dilimCiz, dilimle, EN_COK_CIZGI, EN_COK_NOKTA, imzaDenetle, imzaOlustur } from '../imza.js'
+import { dilimCiz, dilimle, EN_COK_CIZGI, EN_COK_NOKTA, imzaDenetle, imzaOlustur, sonuncu } from '../imza.js'
 import { dugme, el } from './ortak.js'
 
 export const IMZA_KALINLIGI = 1.9 // px
@@ -72,7 +72,7 @@ export function imzaAt(depo) {
       for (const { clientX, clientY, timeStamp } of olaylar.length ? olaylar : [olay]) {
         const x = Math.max(0, Math.min(alan.clientWidth, clientX - left))
         const y = Math.max(0, Math.min(alan.clientHeight, clientY - top))
-        const son = cizgi.at(-1)
+        const son = sonuncu(cizgi)
         if (son && Math.hypot(x - son.x, y - son.y) < EN_AZ_ADIM) continue
         if (adet + cizgi.length - once >= EN_COK_NOKTA) break
         cizgi.push({ x, y, t: Math.max(son?.t ?? 0, timeStamp) })

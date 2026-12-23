@@ -91,10 +91,12 @@ export function cevrimdisiSatiri() {
 
 export function cevrimdisiBolumu() {
   const yazi = `İnternetsiz kullanım: ${durum}`
+  const [, motor] = navigator.userAgent.match(/Chrome\/(\d+)/) ?? []
+  const kunye = [surum && `Sürüm ${surum}`, motor && `Chrome ${motor}`].filter(Boolean).join(' · ')
   return el('div', { class: 'cevrimdisi-bolumu' },
     durum === 'kurulamadı' ? satir(yazi, 'Yeniden dene', kur) : el('p', {}, yazi),
     yeniSurum(),
-    surum && el('p', { class: 'kunye' }, `Sürüm ${surum}`))
+    kunye && el('p', { class: 'kunye' }, kunye))
 }
 
 function yeniSurum() {

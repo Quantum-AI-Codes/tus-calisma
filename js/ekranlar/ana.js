@@ -54,7 +54,7 @@ export async function anaEkrani(depo) {
       el('div', { class: 'sahne' }, sahne.oge),
       cevrimdisiSatiri(),
       yedekHatirlatmasi(depo, veri.cevaplar, sonYedek, simdi),
-      el('div', { class: 'ana-dugmeler' },
+      el('div', { class: tur ? 'ana-dugmeler yan-yana' : 'ana-dugmeler' },
         tur && dugme('Yeni tur', yeniTur, { class: 'ikincil' }),
         biraBekle(tur
           ? baslatDugmesi(kalan ? `Devam et · ${turSirasi(tur)}` : 'Turu bitir', kalan ? `${kalan} soru kaldı` : 'Bütün soruları cevapladın', () => git('#/tur'))

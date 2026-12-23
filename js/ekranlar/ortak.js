@@ -107,8 +107,11 @@ export async function ayarlariUygula(depo) {
   titresimAyarla(await depo.ayarOku('titresim', true))
 }
 
-export function temaUygula(tema) {
-  document.documentElement.dataset.tema = tema
+// Seçilen temayı ve ondan çıkan koyu/açık halini köke yazar; seçim verilmezse cihazın teması değişmiştir.
+export function temaUygula(tema = document.documentElement.dataset.tema) {
+  const kok = document.documentElement
+  kok.dataset.tema = tema
+  kok.toggleAttribute('data-koyu', tema === 'koyu' || (tema === 'sistem' && matchMedia('(prefers-color-scheme: dark)').matches))
   renkleriYenile()
 }
 

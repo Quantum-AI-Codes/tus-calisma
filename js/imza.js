@@ -7,6 +7,8 @@ const EN_COK_SURE = 600_000
 const EN_COK_ARA = 400 // kayıtta iki çizgi arasındaki uzun beklemeler buna iner, süre sınırı aşılmasın (ms)
 const KALEM_ARASI = 90 // yeniden yazarken iki çizgi arasında en çok bu kadar durulur (ms)
 
+export const sonuncu = dizi => dizi[dizi.length - 1] // dizinin "at" işlevi eski tarayıcıda yok
+
 // noktalar: [[{ x, y, t }, …], …] -> kaydedilecek imza | null (çizgi yoksa). Boş kenarlar kırpılır.
 export function imzaOlustur(noktaCizgileri, alanEni) {
   const cizgiler = noktaCizgileri.filter(cizgi => cizgi.length)
@@ -23,7 +25,7 @@ export function imzaOlustur(noktaCizgileri, alanEni) {
     boy: Math.max(1, Math.round((enCok('y') - y0) * birim)),
     cizgiler: cizgiler.map(cizgi => {
       ileri += Math.max(0, cizgi[0].t - onceki - EN_COK_ARA)
-      onceki = cizgi.at(-1).t
+      onceki = sonuncu(cizgi).t
       return cizgi.flatMap(({ x, y, t }) =>
         [Math.round((x - x0) * birim), Math.round((y - y0) * birim), Math.round(t - t0 - ileri)])
     }),
@@ -96,16 +98,16 @@ export function imzayiHazirla(imza, { en, boy, enCokSure = 900 }) {
     ileri += Math.max(0, duz[2] - onceki - KALEM_ARASI)
     const cizgi = []
     for (let i = 0; i < duz.length; i += 3) cizgi.push({ x: payX + duz[i] * oran, y: payY + duz[i + 1] * oran, t: duz[i + 2] - ileri })
-    onceki = duz.at(-1)
+    onceki = sonuncu(duz)
     return cizgi
   })
-  const sure = cizgiler.at(-1).at(-1).t
+  const sure = sonuncu(sonuncu(cizgiler)).t
   const hizlanma = Math.min(1, enCokSure / Math.max(1, sure))
   return {
     sure: sure * hizlanma,
     cizgiler: cizgiler.map(cizgi => ({
       bas: cizgi[0].t * hizlanma,
-      son: cizgi.at(-1).t * hizlanma,
+      son: sonuncu(cizgi).t * hizlanma,
       dilimler: dilimle(cizgi, en / 700).map(dilim => ({ ...dilim, t: dilim.t * hizlanma })),
     })),
   }

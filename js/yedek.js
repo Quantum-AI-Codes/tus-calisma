@@ -97,12 +97,12 @@ export function yedekDogrula(yedek) {
   const ayarlar = {}
   const gelenAyarlar = nesne(yedek.ayarlar, 'Yedek ayarları')
   for (const [ad, secenekler] of Object.entries(SECENEKLER)) {
-    if (!Object.hasOwn(gelenAyarlar, ad)) continue // eski yedeklerde yok
+    if (!(ad in gelenAyarlar)) continue // eski yedeklerde yok
     if (!secenekler.includes(gelenAyarlar[ad])) throw new KullaniciHatasi(`Yedekte ${ad} geçersiz.`)
     ayarlar[ad] = gelenAyarlar[ad]
   }
   for (const ad of ['ses', 'titresim']) {
-    if (!Object.hasOwn(gelenAyarlar, ad)) continue // eski yedeklerde yok
+    if (!(ad in gelenAyarlar)) continue // eski yedeklerde yok
     if (typeof gelenAyarlar[ad] !== 'boolean') throw new KullaniciHatasi(`Yedekte ${ad} ayarı geçersiz.`)
     ayarlar[ad] = gelenAyarlar[ad]
   }
