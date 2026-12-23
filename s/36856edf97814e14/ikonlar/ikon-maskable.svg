@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#ffae52"/>
+  <g transform="translate(256 256) rotate(-8) scale(0.8)" fill="#1d1a6b">
+    <path d="M-9.5-238h19v36h-19z"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(12)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(24)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(36)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(48)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(60)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(72)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(84)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(96)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(108)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(120)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(132)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(144)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(156)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(168)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(180)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(192)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(204)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(216)"/>
+    <path d="M-9.5-238h19v36h-19z" transform="rotate(228)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(240)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(252)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(264)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(276)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(288)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(300)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(312)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(324)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(336)"/>
+    <path d="M-3.5-224h7v18h-7z" transform="rotate(348)"/>
+    <circle r="175" fill="none" stroke="#1d1a6b" stroke-width="24"/>
+    <path fill-rule="evenodd" d="M-124-92h72c60 0 98 36 98 92s-38 92-98 92h-72zM-72-46v92h16c32 0 50-17 50-46s-18-46-50-46z"/>
+    <path d="M58-40h44v22c8-17 21-25 41-25v46c-28-3-39 7-39 30v59H58z"/>
+  </g>
+</svg>
