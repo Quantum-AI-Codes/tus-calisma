@@ -2,6 +2,7 @@
   "name": "TUS Çalışma",
   "short_name": "TUS",
   "description": "Çevrimdışı TUS soru çalışması",
+  "id": "/tus-calisma/",
   "lang": "tr",
   "dir": "ltr",
   "start_url": "./",
