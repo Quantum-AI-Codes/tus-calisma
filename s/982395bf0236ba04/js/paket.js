@@ -31,6 +31,19 @@ function vurguAraliklari(deger, kok, kayma, hata) {
   })
 }
 
+// Şıkların açıklaması: neden doğru ya da neden cevap değil; olsaydi, o şıkkın hangi durumda cevap olacağı (yoksa yazılmaz).
+function sikAciklamalari(deger, hata) {
+  if (!nesneMi(deger)) hata('aciklama bir nesne olmalı')
+  return Object.fromEntries(siklar.map(sik => {
+    if (!nesneMi(deger[sik])) hata(`aciklama ${sik} şıkkını da içermeli`)
+    const { neden, olsaydi } = deger[sik]
+    return [sik, {
+      neden: metin(neden, `aciklama ${sik} neden`, hata),
+      ...(olsaydi !== undefined && { olsaydi: metin(olsaydi, `aciklama ${sik} olsaydi`, hata) }),
+    }]
+  }))
+}
+
 export function paketDogrula(nesne) {
   const hata = mesaj => { throw new KullaniciHatasi(mesaj) }
   if (!nesneMi(nesne) || nesne.bicim !== 'tus-paket' || nesne.surum !== 1) {
@@ -82,19 +95,49 @@ export function paketDogrula(nesne) {
     return {
       id, donem: metin(soru.donem, 'donem', soruHatasi), test, no,
       brans: metin(soru.brans, 'brans', soruHatasi), bransTahmini,
-      kok, ...(vurgu.length > 0 && { vurgu }), siklar: temizSiklar, dogru, gorsel, iptal,
+      kok, ...(vurgu.length > 0 && { vurgu }), siklar: temizSiklar, dogru,
+      ...(soru.aciklama !== undefined && { aciklama: sikAciklamalari(soru.aciklama, soruHatasi) }), gorsel, iptal,
       kaynak: metin(soru.kaynak, 'kaynak', soruHatasi),
     }
   })
   return { bicim: 'tus-paket', surum: 1, id, ad, kaynak, sorular }
 }
 
-export function paketOku(metin) {
-  let nesne
+function jsonOku(metin) {
   try {
-    nesne = JSON.parse(metin)
+    return JSON.parse(metin)
   } catch {
     throw new KullaniciHatasi('Paket geçerli bir JSON dosyası değil.')
   }
-  return paketDogrula(nesne)
+}
+
+export function paketOku(metin) {
+  return paketDogrula(jsonOku(metin))
+}
+
+// Dosyada tek paket ya da birkaç paketi birden taşıyan set olabilir: { bicim: 'tus-paket-seti', surum: 1, paketler: [...] }.
+// -> doğrulanmış paketler; set içinde paket id'si ve soru id'si tekil olmalı.
+export function paketleriOku(metin) {
+  const nesne = jsonOku(metin)
+  if (!nesneMi(nesne) || nesne.bicim !== 'tus-paket-seti') return [paketDogrula(nesne)]
+  if (nesne.surum !== 1 || !Array.isArray(nesne.paketler) || nesne.paketler.length === 0) {
+    throw new KullaniciHatasi('Paket setinin sürümü 1 olmalı ve en az bir paket içermeli.')
+  }
+  const paketKimlikleri = new Set()
+  const soruKimlikleri = new Set()
+  return nesne.paketler.map((paket, i) => {
+    let temiz
+    try {
+      temiz = paketDogrula(paket)
+    } catch (hata) {
+      throw new KullaniciHatasi(`${i + 1}. paket: ${hata.message}`)
+    }
+    if (paketKimlikleri.has(temiz.id)) throw new KullaniciHatasi(`${i + 1}. paket: id daha önce kullanılmış`)
+    paketKimlikleri.add(temiz.id)
+    for (const soru of temiz.sorular) {
+      if (soruKimlikleri.has(soru.id)) throw new KullaniciHatasi(`${i + 1}. paket: soru id başka pakette de var: ${soru.id}`)
+      soruKimlikleri.add(soru.id)
+    }
+    return temiz
+  })
 }

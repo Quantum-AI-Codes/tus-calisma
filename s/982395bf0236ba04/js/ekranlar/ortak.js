@@ -44,7 +44,7 @@ export function dugme(icerik, islem, ozellikler = {}) {
   return oge
 }
 
-// İkili düğme (boş kupon + asıl) büyük yazıda alt alta düşerse delik ve köşeler değişir; CSS sarılmayı göremez.
+// İkili düğme (boş kupon + asıl) büyük yazıda alt alta düşerse koparma çizgisi ve köşeler değişir; CSS sarılmayı göremez.
 export function ikili(oge) {
   if (globalThis.ResizeObserver) {
     // Sınıf boyu da değiştirir: aynı karede yapılırsa tarayıcı "ResizeObserver loop" hatası verir.

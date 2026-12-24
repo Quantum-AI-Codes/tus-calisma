@@ -1,4 +1,4 @@
-import { paketOku } from '../paket.js'
+import { paketleriOku } from '../paket.js'
 import { ayarlariUygula, bildir, dugme, el, hataGoster, tarihYaz, onayla, yenile } from './ortak.js'
 import { yedekOku } from '../yedek.js'
 
@@ -22,10 +22,13 @@ function dosyaDugmesi(metin, id, sinif, dosyaGeldi) {
 export function paketDugmesi(depo, metin, sinif) {
   return dosyaDugmesi(metin, 'paket-dosya', sinif, async icerik => {
     bildir('Paket okunuyor…')
-    const { yeni, soruSayisi, iptalSayisi } = await depo.paketYukle(paketOku(icerik))
+    const sonuclar = await depo.paketleriYukle(paketleriOku(icerik))
     await navigator.storage?.persist?.()
+    const soruSayisi = sonuclar.reduce((toplam, sonuc) => toplam + sonuc.soruSayisi, 0)
+    const iptalSayisi = sonuclar.reduce((toplam, sonuc) => toplam + sonuc.iptalSayisi, 0)
     const iptal = iptalSayisi ? ` ${iptalSayisi} iptal soru sorulmayacak.` : ''
-    bildir(`${soruSayisi} soruluk paket ${yeni ? 'yüklendi' : 'güncellendi'}.${iptal}`)
+    const yapilan = sonuclar.every(sonuc => sonuc.yeni) ? 'yüklendi' : 'güncellendi'
+    bildir(sonuclar.length === 1 ? `${soruSayisi} soruluk paket ${yapilan}.${iptal}` : `${sonuclar.length} paket ${yapilan}: ${soruSayisi} soru.${iptal}`)
     yenile()
   })
 }

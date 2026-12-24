@@ -4,6 +4,7 @@ import { bildir, dugme, el, ikili, yenile } from './ortak.js'
 import { simge } from './simge.js'
 
 const OLAY_BEKLEME = 35_000 // ms; Chrome olayı sayfaya bir dokunuşa ve toplam 30 sn kalınmasına bağlar
+const EN_HIZLI_VAZGECME = 1000 // ms; bundan çabuk gelen AbortError kullanıcının değil tarayıcınındır
 const KAPALI = 'kurmaKapali' // ayar: ana ekrandaki satır kapatıldı ya da uygulama kuruldu
 
 // WhatsApp, Instagram gibi uygulamaların içindeki tarayıcı kuramaz.
@@ -11,7 +12,7 @@ const UYGULAMA_ICI = /; wv\)|FBAN|FBAV|FB_IAB|Instagram|\bLine\/|WhatsApp|Snapch
 
 // Tarayıcı yanlış tanınsa da adımlar anlamlı kalır. adres: başka tarayıcı önerilir, adres kopyalanır.
 const TARIFLER = {
-  chromium: { adimlar: ['Tarayıcının menüsünü (⋮ ya da ☰) aç.', '“Ana ekrana ekle” ya da “Uygulamayı yükle”ye dokun.'] },
+  chromium: { adimlar: ['Tarayıcının menüsünü (⋮ ya da ☰) aç.', '“Ana ekrana ekle” ya da “Uygulamayı yükle”ye dokun; “Yükle” sorulursa onu seç.'] },
   firefox: { adimlar: ['⋮ menüsünü aç.', '“Ana ekrana ekle”ye dokun.'] },
   // iOS'ta ana ekrandaki uygulama Safari'deki veriyi görmez.
   ios: {
@@ -37,6 +38,9 @@ export function tarayiciTuru({ userAgent, platform, maxTouchPoints }) {
   if (/Android.+Firefox\//.test(userAgent)) return 'firefox'
   return /Chrom(e|ium)\//.test(userAgent) ? 'chromium' : 'diger'
 }
+
+// Samsung Internet, Opera gibi Chromium tarayıcılarının menüsünde kurma seçeneği olmayabilir; Chrome'da hep vardır.
+const gercekChrome = () => Boolean(navigator.userAgentData?.brands.some(({ brand }) => brand === 'Google Chrome'))
 
 const kuruluMu = () => Boolean(window.kuruldu || navigator.standalone || matchMedia('(display-mode: standalone)').matches)
 
@@ -72,13 +76,14 @@ export async function kurmaSatiri(depo) {
 
 async function kur(depo) {
   if (!window.kurmaOlayi && navigator.install) {
+    const baslangic = performance.now()
     try {
       await navigator.install()
       window.kuruldu = true
       window.dispatchEvent(new Event('kurma-degisti'))
       return
     } catch (hata) {
-      if (hata.name === 'AbortError') return // vazgeçti
+      if (hata.name === 'AbortError' && performance.now() - baslangic >= EN_HIZLI_VAZGECME) return // vazgeçti
       console.warn('Kurulamadı:', hata)
     }
   }
@@ -103,42 +108,46 @@ async function adimPenceresi(depo) {
   const tur = tarayiciTuru(navigator)
   const { once, adimlar, sonra, adres, veriVarsa } = TARIFLER[tur]
   const { sorular, cevaplar } = await depo.herSey()
-  const ilerlemeVar = adres && cevaplar.length > 0
 
   const durum = el('p', { role: 'status' })
-  const adresYazisi = adres && el('p', { class: 'adres' }, new URL('./', location.href).href)
+  const adresYazisi = el('p', { class: 'adres' }, new URL('./', location.href).href)
+  const tasimaUyarisi = cevaplar.length > 0 && el('p', {}, 'İlerlemen bu tarayıcıda kalır; taşımak için Ayarlar’dan yedek alıp orada geri yükle.')
   const tamam = dugme('Tamam', () => pencere.close(), { class: 'asil' })
   const dugmeler = ikili(el('div', { class: 'dugmeler' }, tamam))
   const kurDugmesi = dugme('Kur', async () => {
     if (await olayiKullan()) pencere.close()
-    else kuruKaldir('“Kur” çalışmadı; menüden kurabilirsin.')
+    else kuruKaldir()
   }, { class: 'asil' })
   const yanina = oge => {
     tamam.className = 'ikincil'
     dugmeler.append(oge)
   }
-  function kuruKaldir(neden) {
-    kurDugmesi.remove()
-    if (!adres) tamam.className = 'asil'
-    durum.textContent = neden
-  }
-  if (adres) {
-    const kopyala = dugme('Adresi kopyala', async () => {
-      kopyala.textContent = await panoya(adresYazisi) ? 'Kopyalandı' : 'Adres seçildi'
-    }, { class: 'asil' })
+  const kopyala = dugme('Adresi kopyala', async () => {
+    kopyala.textContent = await panoya(adresYazisi) ? 'Kopyalandı' : 'Adres seçildi'
+  }, { class: 'asil' })
+  function baskaTarayiciOner() {
+    durum.after(...[tasimaUyarisi, adresYazisi].filter(Boolean))
     yanina(kopyala)
   }
+  function kuruKaldir() {
+    kurDugmesi.remove()
+    tamam.className = 'asil'
+    durum.textContent = '“Kur” açılmadı; menüden kurabilirsin.'
+    const cikmaz = tur === 'chromium' && !gercekChrome()
+    if (cikmaz) durum.append(' Menüde bu seçenek yoksa sayfayı başka bir tarayıcıda, örneğin Chrome’da aç.')
+    if (cikmaz || adres) baskaTarayiciOner()
+  }
 
+  const basligi = el('h2', { id: 'kurma-basligi', tabindex: '-1' }, 'Telefona kur')
   const pencere = el('dialog', { class: 'kurma-penceresi', 'aria-labelledby': 'kurma-basligi' },
-    el('h2', { id: 'kurma-basligi' }, 'Telefona kur'),
+    basligi,
     once && el('p', {}, once),
     veriVarsa && sorular.length + cevaplar.length > 0 && el('p', {}, veriVarsa),
     el('ol', { class: 'adimlar' }, ...adimlar.map(adim => el('li', {}, adim))),
     sonra && el('p', {}, sonra),
-    ilerlemeVar && el('p', {}, 'İlerlemen bu tarayıcıda kalır; taşımak için Ayarlar’dan yedek alıp orada geri yükle.'),
-    adresYazisi,
     durum,
     dugmeler)
+  if (adres) baskaTarayiciOner()
 
   // Chrome olayı geç verebilir: o ana kadar düğme kapalı bekler.
   let sayac
@@ -146,13 +155,12 @@ async function adimPenceresi(depo) {
     kurDugmesi.disabled = true
     yanina(kurDugmesi)
     durum.textContent = 'Tarayıcı izin verirse “Kur” düğmesi açılır; yarım dakika kadar sürebilir.'
-    sayac = setTimeout(() => {
-      kuruKaldir('“Kur” düğmesi açılmadı; menüden kurabilirsin.')
-    }, Math.max(5000, OLAY_BEKLEME - performance.now()))
+    sayac = setTimeout(kuruKaldir, Math.max(5000, OLAY_BEKLEME - performance.now()))
   }
   function olayGeldi() {
     if (!window.kurmaOlayi) return
     clearTimeout(sayac)
+    kopyala.remove()
     kurDugmesi.disabled = false
     yanina(kurDugmesi)
     durum.textContent = 'Hazır: “Kur”a dokun.'
@@ -165,6 +173,9 @@ async function adimPenceresi(depo) {
   })
   document.body.append(pencere)
   pencere.showModal()
+  // Tarayıcı ilk düğmeye odaklanır; uzun pencere bu yüzden aşağı kaymış açılır.
+  basligi.focus({ preventScroll: true })
+  pencere.scrollTop = 0
   olayGeldi() // pencere hazırlanırken gelmiş olabilir
 }
 

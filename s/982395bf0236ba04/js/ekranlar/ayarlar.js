@@ -133,6 +133,7 @@ async function imzaAyari(depo) {
         imzaOnizleme(imza),
         dugme('Değiştir', imzala, { 'aria-label': 'Değiştir: imza' }),
         dugme('Sil', async () => {
+          if (!await onayla('İmzan silinecek; istersen yeniden atarsın.', 'İmzayı sil')) return
           await depo.ayarYaz('imza', null)
           yenile()
         }, { class: 'sil', 'aria-label': 'Sil: imza' }))

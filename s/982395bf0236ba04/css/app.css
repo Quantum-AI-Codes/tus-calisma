@@ -139,7 +139,7 @@ h1, h2, h3, p, dl, dd, ul, ol { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2, h3 { font-family: var(--form); color: var(--murekkep); }
 h1 { font-size: 1.9375rem; font-weight: 850; font-stretch: 116%; line-height: 1.05; letter-spacing: -.015em; }
-h1:focus { outline: none; }
+h1:focus, h2:focus { outline: none; }
 h2 { font-size: 1.375rem; font-weight: 800; font-stretch: 106%; line-height: 1.15; }
 h3 { margin-top: 1rem; font-size: 1.0625rem; font-weight: 750; }
 .kunye { color: var(--soluk); font-size: 1rem; line-height: 1.4; }
@@ -200,22 +200,29 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 :focus-visible { outline: 3px solid var(--kalem); outline-offset: 2px; }
-/* Asıl düğme dolgun mürekkep bloğu, ikincisi yanındaki boş kupondur; ikisi delikli çizgiden ayrılır. Basınca kalınlıkları kadar gömülürler. */
+/* Asıl düğme dolgun mürekkep bloğu, ikincisi yanındaki boş kupondur; ikisi koparma çizgisinden ayrılır. Basınca kalınlıkları kadar gömülürler. */
 .asil, .ikincil { position: relative; min-height: 60px; margin-bottom: 4px; border-radius: 6px; font-family: var(--form); line-height: 1.1; transition: transform .07s ease-out, box-shadow .07s ease-out; }
 .asil { background: var(--blok); box-shadow: 0 4px 0 var(--blok-kenari); color: var(--dugme-yazisi); font-size: 1.25rem; font-weight: 750; font-stretch: 108%; }
 .ikincil { background: var(--kupon); box-shadow: 0 4px 0 var(--kupon-kenari); color: var(--murekkep); font-size: 1.0625rem; font-weight: 700; }
 .asil:active { box-shadow: 0 1px 0 var(--blok-kenari); transform: translateY(3px); }
 .ikincil:active { box-shadow: 0 1px 0 var(--kupon-kenari); transform: translateY(3px); }
 .asil:disabled { background: var(--kupon); box-shadow: 0 4px 0 var(--kupon-kenari); color: var(--soluk); cursor: default; transform: none; }
-.ikincil ~ .asil::before { content: ""; position: absolute; background: radial-gradient(circle, var(--delik, var(--sayfa)) 2.5px, transparent 3px) 50% 50% / 10px 10px; pointer-events: none; } /* delikler zemin renginde */
+/* Koparma çizgisi zemin rengindedir: tam dikişin üstünde ince kesikler; yatay olanın iki ucu bilet gibi çentikli. */
+.ikincil ~ .asil::before { content: ""; position: absolute; background: repeating-linear-gradient(to bottom, var(--delik, var(--sayfa)) 0 5px, transparent 5px 9px); pointer-events: none; }
 :is(.dugmeler, .yan-yana) .ikincil:not(:last-child) { border-radius: 6px 0 0 6px; }
 :is(.dugmeler, .yan-yana) .ikincil ~ .asil { border-radius: 0 6px 6px 0; }
-:is(.dugmeler, .yan-yana) .ikincil ~ .asil::before { top: 5px; bottom: 5px; left: -10px; width: 10px; }
-/* Alt alta ikili (kurulumda hep, ötekilerde büyük yazıda: js, ikili) tek kupondur; delikli çizgi araya, yatay geçer. */
+:is(.dugmeler, .yan-yana) .ikincil ~ .asil::before { top: 8px; bottom: 7px; left: -1px; width: 2px; }
+/* Alt alta ikili (kurulumda hep, ötekilerde büyük yazıda: js, ikili) tek kupondur; koparma çizgisi araya, yatay geçer. */
 :is(.dugmeler, .ana-dugmeler).alt-alta { row-gap: 0; }
 :is(.dugmeler, .ana-dugmeler).alt-alta > .ikincil { margin: 0; border-radius: 6px 6px 0 0; box-shadow: none; }
 :is(.dugmeler, .ana-dugmeler).alt-alta > .ikincil ~ .asil { border-radius: 0 0 6px 6px; }
-:is(.dugmeler, .ana-dugmeler).alt-alta > .ikincil ~ .asil::before { top: -10px; right: 6px; bottom: auto; left: 6px; width: auto; height: 10px; }
+:is(.dugmeler, .ana-dugmeler).alt-alta > .ikincil ~ .asil::before, :root[data-ekran="ana"] .ana-dugmeler::before {
+  top: -7px; right: 0; bottom: auto; left: 0; width: auto; height: 14px;
+  background:
+    radial-gradient(circle at 0 50%, var(--delik, var(--sayfa)) 6px, transparent 6.5px) 0 0 / 50% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, var(--delik, var(--sayfa)) 6px, transparent 6.5px) 100% 0 / 50% 100% no-repeat,
+    linear-gradient(to right, var(--delik, var(--sayfa)) 0 56%, transparent 56%) 0 50% / 9px 2px round no-repeat;
+}
 .yazi-dugme {
   color: var(--murekkep);
   font-family: var(--form);
@@ -244,7 +251,7 @@ button {
 :root[data-ekran="ana"] .hatirlatma { margin-block: .375rem 0; }
 :root[data-ekran="ana"] .sahne { place-items: stretch; max-height: max(min(158vw, 44rem), 34rem); margin-top: auto; padding-bottom: 0; }
 :root[data-ekran="ana"] .ana-dugmeler { margin-bottom: auto; isolation: isolate; }
-:root[data-ekran="ana"] .ana-dugmeler::before { content: ""; position: absolute; right: 6px; top: -5px; left: 6px; z-index: 1; height: 10px; background: radial-gradient(circle, var(--sayfa) 2.5px, transparent 3px) 50% 50% / 10px 10px; pointer-events: none; }
+:root[data-ekran="ana"] .ana-dugmeler::before { content: ""; position: absolute; z-index: 1; pointer-events: none; }
 :root[data-ekran="ana"] .ana-dugmeler > * { border-top-left-radius: 0; border-top-right-radius: 0; }
 :root[data-ekran="ana"] .ana-dugmeler::after { content: ""; position: absolute; inset: 50% 1px 1px; z-index: -1; box-shadow: 0 9px 22px rgb(20 14 40 / .26); }
 .asil small { font: 450 .9375rem/1.2 var(--metin); }
@@ -454,6 +461,20 @@ summary { min-height: 48px; padding: .4375rem 0; cursor: pointer; }
 .epikriz .kok, .epikriz .sik { font-size: 1.0625rem; }
 .epikriz .onay { padding-bottom: 1.25rem; }
 .epikriz .onay .kase-imza { margin-top: .5rem; }
+
+/* Şık açıklaması: hocanın kenara çektiği kalem çizgisi ve yanındaki not */
+.epikriz details > .kunye + .siklar { margin-top: 0; }
+.epikriz details .aciklama-notu { margin: 0 0 1rem; font-size: .9375rem; }
+.sik[aria-expanded] { cursor: pointer; }
+.sik[aria-expanded]::after { content: ""; flex: none; width: .4375rem; height: .4375rem; margin: -.25rem .1875rem 0 .25rem; border: solid var(--murekkep); border-width: 0 2.25px 2.25px 0; transform: rotate(45deg); }
+.sik[aria-expanded="true"]::after { margin-top: .25rem; transform: rotate(-135deg); }
+.sik[aria-expanded="true"] { border-bottom-color: transparent; }
+.sik-notu { position: relative; padding: 0 20px 1.125rem 64px; border-bottom: 1px solid var(--cizgi); line-height: 1.5; }
+.sik-notu .kalem { left: 45px; top: 0; width: 8px; height: calc(100% - 1rem); transform-origin: 50% 0; }
+.sik-notu h3 { margin-top: 0; font-size: .9375rem; font-weight: 750; line-height: 1.3; color: var(--kalem); }
+.sik-notu[data-dogru] h3 { color: var(--yesil-yazi); }
+.sik-notu p { padding-top: .1875rem; }
+.sik-notu p + h3 { margin-top: .75rem; }
 
 /* Bölümler ve listeler */
 .bolum { margin-top: 1.5rem; padding-top: 1.125rem; border-top: 1px solid var(--cizgi); }

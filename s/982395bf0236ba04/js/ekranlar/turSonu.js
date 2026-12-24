@@ -2,11 +2,12 @@ import { turRengi } from '../branslar.js'
 import { ozet } from '../ilerleme.js'
 import { sesCal } from '../ses.js'
 import { gunBasi } from '../tekrar.js'
+import { acilirSiklar } from './aciklama.js'
 import { sakin } from './hareket.js'
 import { imzaOku } from './imzaAt.js'
 import { imzaBeklet, kaseVeImza } from './kaseImza.js'
 import { baslik, biraBekle, dugme, el, git, gizli, ikili, tarihYaz, TEST_ADI } from './ortak.js'
-import { kokParcalari, sikIcerigi, sikIsaretle, soruGovdesi, soruKunyesi } from './soru.js'
+import { kokParcalari, soruGovdesi, soruKunyesi } from './soru.js'
 import { turaBasla } from './turBaslat.js'
 
 const KISA_KOK = 90
@@ -39,8 +40,10 @@ export async function turSonu(depo, tur) {
       kaseImza.oge),
     yanlislar.length > 0 && el('section', {},
       el('h2', {}, bugunBitti ? 'Yarın tekrar gelecek' : 'Tekrar gelecek'),
-      ...yanlislar.map(soru => yanlisSoru(soru, tur.sonuclar[soru.id].secim))),
-    dogrular.length > 0 && el('section', {}, el('h2', {}, 'Doğru cevapladıkların'), el('p', {}, bransSayilari(dogrular))))
+      ...yanlislar.map(soru => soruOzeti(soru, tur.sonuclar[soru.id].secim))),
+    dogrular.length > 0 && el('section', {},
+      el('h2', {}, 'Doğru cevapladıkların'),
+      ...dogrular.map(soru => soruOzeti(soru, tur.sonuclar[soru.id].secim))))
 
   let asama = 'yazicida' // sonra 'basiliyor', kaşe değince 'basildi'
   let enDegisti = false
@@ -97,25 +100,15 @@ function saat(ms) {
   return new Date(ms).toLocaleTimeString('tr', { hour: '2-digit', minute: '2-digit' }).replace(':', '.')
 }
 
-function bransSayilari(sorular) {
-  const sayilar = new Map()
-  for (const { brans } of sorular) sayilar.set(brans, (sayilar.get(brans) ?? 0) + 1)
-  return [...sayilar].map(([brans, sayi]) => sayi > 1 ? `${brans} (${sayi})` : brans).join(', ')
-}
-
-function yanlisSoru(soru, secim) {
+function soruOzeti(soru, secim) {
   return el('details', {},
     el('summary', {},
       el('b', {}, soru.brans),
       el('span', { class: 'ozet-kok' }, ...ozetKok(soru)),
-      el('span', { class: 'ozet-cevap' }, `Doğrusu ${soru.dogru}: ${soru.siklar[soru.dogru]}`)),
+      el('span', { class: 'ozet-cevap' }, `${secim === soru.dogru ? 'Cevabın' : 'Doğrusu'} ${soru.dogru}: ${soru.siklar[soru.dogru]}`)),
     el('p', { class: 'kunye' }, soruKunyesi(soru)),
     soruGovdesi(soru),
-    el('ul', { class: 'siklar' }, ...Object.entries(soru.siklar).map(([harf, metin]) => {
-      const sik = el('li', { class: 'sik' }, ...sikIcerigi(harf, metin))
-      sikIsaretle(sik, harf, soru.dogru, secim)
-      return sik
-    })),
+    ...acilirSiklar(soru, secim),
     secim === null && el('p', { class: 'kunye' }, 'Bilmiyorum dedin.'))
 }
 

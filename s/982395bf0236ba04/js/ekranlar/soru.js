@@ -31,10 +31,12 @@ export function sikIcerigi(harf, metin) {
 }
 
 // Doğru şıkkı ve yanlış seçimi yazıyla işaretler. oge: sikIcerigi taşıyan şık öğesi.
-export function sikIsaretle(oge, harf, dogru, verilen) {
+// dogruSecim: doğru seçilen şıktaki yazı; tur ekranında yoktur, orada kalem işareti ve DOĞRU kaşesi gösterir.
+export function sikIsaretle(oge, harf, dogru, verilen, dogruSecim) {
   if (harf !== dogru && harf !== verilen) return
   oge.dataset.durum = harf === dogru ? 'dogru' : 'yanlis'
-  oge.querySelector('.sik-metni').append(harf === dogru && harf === verilen
-    ? gizli('Doğru cevap, senin seçimin') // gözle: kalem işareti ve DOĞRU kaşesi
-    : el('strong', { class: 'isaret' }, harf === dogru ? 'Doğru cevap' : 'Cevabın'))
+  const secilenDogru = harf === dogru && harf === verilen
+  oge.querySelector('.sik-metni').append(secilenDogru && !dogruSecim
+    ? gizli('Doğru cevap, senin seçimin')
+    : el('strong', { class: 'isaret' }, secilenDogru ? dogruSecim : harf === dogru ? 'Doğru cevap' : 'Cevabın'))
 }

@@ -67,6 +67,26 @@ async function paketSorulariniSil(sorular, paketId) {
 }
 
 // Başka sekmedeki eski bağlantı (blocked) ya da takılan tarayıcı deposu isteği sonsuza dek yanıtsız bırakabilir.
+// Bir paketi açık işlemde yerine koyar. Aynı id'li eski paketin yerine geçer; ilerleme soru id'sine bağlı olduğu için kalır.
+async function paketiKoy(depolar, { id, ad, kaynak, sorular: yeniSorular }) {
+  const { paketler, sorular } = depolar
+  const soruSayisi = yeniSorular.length
+  const iptalSayisi = yeniSorular.filter(soru => soru.iptal).length
+  const eski = await istekSonucu(paketler.get(id))
+  const varOlanlar = await Promise.all(yeniSorular.map(soru => istekSonucu(sorular.get(soru.id))))
+  const cakisan = varOlanlar.find(kayit => kayit && kayit.paketId !== id)
+  if (cakisan) throw new KullaniciHatasi(`Soru id başka bir pakette var: ${cakisan.id}`)
+
+  // Doğru şıkkı değişen soru açık turdan çıkar; verilmiş cevabı kalır.
+  const sikkiDegisen = new Set(yeniSorular.filter((soru, i) => varOlanlar[i] && varOlanlar[i].soru.dogru !== soru.dogru).map(soru => soru.id))
+
+  if (eski) await paketSorulariniSil(sorular, id)
+  for (const soru of yeniSorular) sorular.put({ id: soru.id, paketId: id, soru })
+  paketler.put({ id, ad, kaynak, soruSayisi, iptalSayisi, yuklenme: Date.now() })
+  await turuTemizle(depolar, sikkiDegisen)
+  return { yeni: !eski, soruSayisi, iptalSayisi }
+}
+
 function suresindeAc(acilis) {
   return new Promise((resolve, reject) => {
     const sayac = setTimeout(() => {
@@ -119,24 +139,16 @@ export async function depoAc(ad = 'tus-calisma') {
     },
 
     async paketYukle(paket) {
-      const { id, ad, kaynak, sorular: yeniSorular } = paketDogrula(paket)
-      const soruSayisi = yeniSorular.length
-      const iptalSayisi = yeniSorular.filter(soru => soru.iptal).length
+      return (await this.paketleriYukle([paket]))[0]
+    },
+
+    // Paketlerin hepsi tek işlemde yüklenir: biri reddedilirse hiçbiri yüklenmez.
+    async paketleriYukle(paketler) {
+      const temizler = paketler.map(paketDogrula)
       return islem(['paketler', 'sorular', 'turlar'], 'readwrite', async depolar => {
-        const { paketler, sorular } = depolar
-        const eski = await istekSonucu(paketler.get(id))
-        const varOlanlar = await Promise.all(yeniSorular.map(soru => istekSonucu(sorular.get(soru.id))))
-        const cakisan = varOlanlar.find(kayit => kayit && kayit.paketId !== id)
-        if (cakisan) throw new KullaniciHatasi(`Soru id başka bir pakette var: ${cakisan.id}`)
-
-        // Doğru şıkkı değişen soru açık turdan çıkar; verilmiş cevabı kalır.
-        const sikkiDegisen = new Set(yeniSorular.filter((soru, i) => varOlanlar[i] && varOlanlar[i].soru.dogru !== soru.dogru).map(soru => soru.id))
-
-        if (eski) await paketSorulariniSil(sorular, id)
-        for (const soru of yeniSorular) sorular.put({ id: soru.id, paketId: id, soru })
-        paketler.put({ id, ad, kaynak, soruSayisi, iptalSayisi, yuklenme: Date.now() })
-        await turuTemizle(depolar, sikkiDegisen)
-        return { yeni: !eski, soruSayisi, iptalSayisi }
+        const sonuclar = []
+        for (const paket of temizler) sonuclar.push(await paketiKoy(depolar, paket))
+        return sonuclar
       })
     },
 
